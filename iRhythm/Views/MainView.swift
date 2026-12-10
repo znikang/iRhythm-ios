@@ -39,6 +39,10 @@ private let restItems: [NoteValue] = [.whole, .half, .quarter, .eighth, .sixteen
 struct MainView: View {
     @Environment(RhythmModel.self) private var vm
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var hSize
+
+    /// iPad 等寬螢幕放大譜面與音符盤
+    private var k: CGFloat { hSize == .regular ? 1.6 : 1 }
 
     @State private var dragItem: DragItem?
     @State private var dragPos: CGPoint = .zero
@@ -226,11 +230,11 @@ struct MainView: View {
 
             Canvas { ctx, size in
                 drawBar(ctx, size: size, notes: notes, ts: ts,
-                        geo: BarGeometry(width: size.width, pad: barPad, barTicks: ts.barTicks),
-                        lineY: size.height * 0.66, m: Metrics(u: 1),
+                        geo: BarGeometry(width: size.width, pad: barPad * k, barTicks: ts.barTicks),
+                        lineY: size.height * 0.66, m: Metrics(u: k),
                         playheadTick: playheadTick, dragRange: dragRange, drop: drop, dropTicks: dropTicks)
             }
-            .frame(height: barHeight)
+            .frame(height: barHeight * k)
             .background(Ink.paper, in: RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.13)))
             .contentShape(Rectangle())
@@ -282,12 +286,12 @@ struct MainView: View {
 
     private func paletteChip(_ value: NoteValue, rest: Bool) -> some View {
         VStack(spacing: 0) {
-            Canvas { ctx, size in drawPaletteItem(ctx, size: size, value: value, rest: rest, m: Metrics(u: 0.8)) }
-                .frame(height: 56)
+            Canvas { ctx, size in drawPaletteItem(ctx, size: size, value: value, rest: rest, m: Metrics(u: 0.8 * k)) }
+                .frame(height: 56 * k)
             Text(rest ? value.label.replacingOccurrences(of: "音符", with: "") + "休止" : value.label)
-                .font(.system(size: 11)).foregroundStyle(Ink.text.opacity(0.8))
+                .font(.system(size: 11 * k)).foregroundStyle(Ink.text.opacity(0.8))
         }
-        .frame(width: value.isTriplet ? 92 : 58)
+        .frame(width: (value.isTriplet ? 92 : 58) * k)
         .padding(.vertical, 4)
         .background(.white, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.13)))
@@ -333,14 +337,14 @@ struct MainView: View {
         if let item = dragItem {
             let outside = item.sourceBar != nil && hit(dragPos) == nil
             VStack(spacing: 2) {
-                Canvas { ctx, size in drawPaletteItem(ctx, size: size, value: item.value, rest: item.rest, m: Metrics(u: 0.85)) }
-                    .frame(width: 72, height: 72)
+                Canvas { ctx, size in drawPaletteItem(ctx, size: size, value: item.value, rest: item.rest, m: Metrics(u: 0.85 * k)) }
+                    .frame(width: 72 * k, height: 72 * k)
                     .background((outside ? Ink.bad : Ink.accent).opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
                 if outside {
                     Text("放開即刪除").font(.caption.bold()).foregroundStyle(Ink.bad)
                 }
             }
-            .position(x: dragPos.x, y: dragPos.y - 70)
+            .position(x: dragPos.x, y: dragPos.y - 70 * k)
             .allowsHitTesting(false)
         }
     }
@@ -351,7 +355,7 @@ struct MainView: View {
             let r = barFrames[b]
             // 上下放寬一點，比較好放
             if r.width > 0, p.x >= r.minX, p.x <= r.maxX, p.y >= r.minY - 24, p.y <= r.maxY + 24 {
-                let geo = BarGeometry(width: r.width, pad: barPad, barTicks: vm.selected.timeSignature.barTicks)
+                let geo = BarGeometry(width: r.width, pad: barPad * k, barTicks: vm.selected.timeSignature.barTicks)
                 return (b, geo.tick(p.x - r.minX))
             }
         }
@@ -381,7 +385,7 @@ struct MainView: View {
         let p = vm.selected
         let notes = p.bars[bar]
         guard width > 0 else { return nil }
-        let tick = BarGeometry(width: width, pad: barPad, barTicks: p.timeSignature.barTicks).tick(x)
+        let tick = BarGeometry(width: width, pad: barPad * k, barTicks: p.timeSignature.barTicks).tick(x)
         let starts = notes.startTicks
         return notes.indices.first { tick >= Double(starts[$0]) && tick < Double(starts[$0] + notes[$0].value.ticks) }
     }

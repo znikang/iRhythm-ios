@@ -79,7 +79,7 @@ func drawBar(
     ctx.stroke(line(CGPoint(x: geo.pad * 0.4, y: lineY), CGPoint(x: size.width - geo.pad * 0.4, y: lineY)),
                with: .color(Ink.text), lineWidth: 1.2)
     for x in [1.5, size.width - 1.5] {
-        ctx.stroke(line(CGPoint(x: x, y: lineY - 18), CGPoint(x: x, y: lineY + 18)), with: .color(Ink.text), lineWidth: 1.5)
+        ctx.stroke(line(CGPoint(x: x, y: lineY - 18 * m.u), CGPoint(x: x, y: lineY + 18 * m.u)), with: .color(Ink.text), lineWidth: 1.5 * m.u)
     }
 
     // 拖放位置提示：綠色 = 放得下，紅色 = 放不下
